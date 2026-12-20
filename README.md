@@ -37,59 +37,71 @@ The project was designed to achieve the following objectives:
 
 ## 2.1 Team Distribution
 
-The implementation is divided into five balanced responsibilities. Every member owns an independent source module, must understand the related data flow, and must demonstrate and answer questions about that module.
+Responsibilities are divided by complete features rather than by whole files. Some features span multiple source files; each member is responsible for tracing the feature from its input or state update through rendering and the final on-screen result. Build setup, integration, and final testing are shared team responsibilities rather than being assigned as one member's easier substitute for a technical feature.
 
-| Team Member | Primary Responsibility | Files | Main Topics to Explain |
+| Team Member | Complete Feature Area | Related Code | What the Member Owns |
 |---|---|---|---|
-| **Abdelrahman Mohamed Mahmoud Elsayed** | Application lifecycle, camera, audio, and main render flow | `main.cpp`, `globals.h` | GLFW/GLAD initialization, full-screen window, frame loop, frame timing, camera modes, engine audio, and cleanup |
-| **Ammar Tarek Salama Mohamed** | Vehicle behavior and user interaction | `car.cpp`, `car.h` | Keyboard and mouse callbacks, acceleration, braking, friction, steering, wheel rotation, and collision response |
-| **Ammar Yasser Anwar Hamed** | Geometry, shaders, and lighting | `renderer.cpp`, `renderer.h`, `src/glad.c` | Vertex/fragment shaders, VAO/VBO/EBO, procedural meshes, matrices, textures, and lighting |
-| **Ali Abdeltawab Abdelrahman Suleiman** | World environment and collectible objects | `world.cpp`, `world.h` | Day/night colors, sun and moon, trees, billboards, road borders, coin collection, and recycling |
-| **Ahmed Abdellatif Abdelaziz** | HUD, build integration, assets, and testing | `globals.h`, `Project1.vcxproj`, `build.ps1`, `run.ps1`, asset files | HUD and speedometer, project configuration, asset loading, build/run scripts, testing, and GitHub delivery |
+| **Abdelrahman Mohamed Mahmoud Elsayed** | Application flow and camera system | `main.cpp` (initialization, frame loop, view/projection setup); camera state in `globals.h`; camera input callbacks in `car.cpp` | Trace application startup to the render loop; explain both camera modes, mouse orbit and zoom; demonstrate and test camera switching and camera controls |
+| **Ammar Tarek Salama Mohamed** | Vehicle controls, movement, and collisions | `car.cpp`, `car.h`; vehicle state and constants in `globals.h` | Trace keyboard input into acceleration, braking, friction, steering, wheel animation, and collision response; demonstrate and test vehicle controls and road/tree boundaries |
+| **Ammar Yasser Anwar Hamed** | OpenGL rendering pipeline and lighting | Shader and mesh/rendering code in `renderer.cpp`, `renderer.h`; `Mesh` in `globals.h`; `src/glad.c` | Explain the vertex/index data flow, VAO/VBO/EBO, procedural primitives, Model/View/Projection transforms, shader stages, and ambient/diffuse/specular lighting; demonstrate a rendered object and its lighting |
+| **Ali Abdeltawab Abdelrahman Suleiman** | Environment and world rendering | `world.cpp`, `world.h`; environment draw calls in `main.cpp` | Trace how road surroundings are positioned and drawn; explain day/night lighting, sun/moon, trees, billboards, and road borders; demonstrate and test the environment features |
+| **Ahmed Abdellatif Abdelaziz** | Gameplay feedback: collectibles, HUD, and engine audio | Coin/score code in `world.cpp`, `world.h`; HUD code in `renderer.cpp`, `renderer.h`; engine audio section in `main.cpp` | Trace a coin from initialization to collection, score update, and HUD display; explain speedometer values/colors and speed-responsive audio; demonstrate and test scoring, HUD, and audio behavior |
+
+### Equal Responsibilities for Every Member
+
+Each team member has the same preparation and presentation requirements:
+
+- Study the complete feature assigned in the table, including code located in other modules where that feature crosses files.
+- Prepare an approximately equal presentation segment of two minutes.
+- Explain the feature's purpose, important state/data, and the flow from input/update to visible result.
+- Demonstrate one normal-use case and one edge case.
+- Prepare and run at least three focused test cases for the feature.
+- Be ready to answer at least three questions about implementation choices and relevant graphics/programming concepts.
 
 ### Individual Study Checklist
 
-#### Abdelrahman Mohamed Mahmoud Elsayed — Application and Main Loop
+#### Abdelrahman Mohamed Mahmoud Elsayed — Application Flow and Camera
 
-- Explain the complete startup sequence in `main()`.
-- Trace the initialization of GLFW, GLAD, shaders, meshes, textures, audio, and coins.
-- Explain external and forward-facing camera calculation.
-- Explain frame timing, the main loop, and resource cleanup.
-- Demonstrate the application lifecycle and answer at least three implementation questions.
+- Explain initialization, callbacks, frame timing, and how the main loop coordinates updates and drawing.
+- Trace camera state from mouse/keyboard input into view-matrix construction.
+- Compare the external follow camera with the forward-facing camera.
+- Demonstrate camera switching, orbit, zoom limits, and application exit.
 
-#### Ammar Tarek Salama Mohamed — Vehicle and Input
+#### Ammar Tarek Salama Mohamed — Vehicle Controls and Motion
 
-- Understand all keyboard and mouse callback functions.
-- Explain acceleration, reverse motion, friction, steering, and hand braking.
-- Trace `carSpeed`, `carYaw`, `steerAngle`, and `wheelAngle`.
-- Explain road and tree collision response.
-- Demonstrate the vehicle controls and answer at least three implementation questions.
+- Trace movement input through `processKeys()` and `updateCar()`.
+- Explain speed limits, reverse motion, friction, hand brake, steering, and wheel rotation.
+- Explain the road-boundary and tree-collision responses.
+- Demonstrate acceleration, turning, braking, and collision behavior.
 
-#### Ammar Yasser Anwar Hamed — Geometry and Graphics
+#### Ammar Yasser Anwar Hamed — Rendering Pipeline and Lighting
 
-- Explain the Vertex Shader and Fragment Shader.
-- Demonstrate Model, View, and Projection matrices.
-- Explain ambient, diffuse, and specular lighting.
-- Trace mesh construction and vertex attribute layout.
-- Explain VAO, VBO, EBO, and procedural geometry.
-- Demonstrate one mesh and one lighting change.
+- Explain vertex layout and the roles of VAO, VBO, and EBO.
+- Trace a mesh from its CPU vertex/index arrays to an OpenGL draw call.
+- Explain Model, View, and Projection transformations and the shader stages.
+- Explain ambient, diffuse, and specular lighting and demonstrate their effect.
 
-#### Ali Abdeltawab Abdelrahman Suleiman — World and Collectibles
+#### Ali Abdeltawab Abdelrahman Suleiman — Environment and World Rendering
 
-- Explain procedural generation of the road, trees, curbs, and billboards.
-- Demonstrate the day/night system.
-- Explain coin initialization, collision detection, score updates, and recycling.
-- Identify how the world remains centered around the moving vehicle.
-- Demonstrate the day/night toggle and one coin-collection cycle.
+- Explain how the environment is placed relative to the moving vehicle.
+- Trace the day/night toggle into sky, sun/moon, and lighting changes.
+- Explain how trees, billboards, and road borders are composed and drawn.
+- Demonstrate day/night switching and inspect the roadside environment.
 
-#### Ahmed Abdellatif Abdelaziz — HUD, Assets, and Delivery
+#### Ahmed Abdellatif Abdelaziz — Gameplay Feedback
 
-- Explain the HUD speedometer, digit drawing, and camera indicators.
-- Explain the shared `Mesh` structure and global constants used by rendering.
-- Explain the Visual Studio project configuration and `x64` platform.
-- Demonstrate `build.ps1` and `run.ps1`.
-- Verify `image_1.jpg`, `Car Sound.wav`, libraries, and test cases.
-- Present the clean-build, asset-loading, and GitHub delivery procedure.
+- Trace coin initialization, proximity detection, scoring, and coin recycling.
+- Explain how the score and speed values are represented in the HUD.
+- Explain how the HUD uses orthographic projection and color feedback.
+- Trace vehicle speed into engine volume and pitch changes.
+- Demonstrate coin collection, score display, speedometer feedback, and engine audio.
+
+### Shared Team Duties
+
+- Every member must be able to build and run the complete project using `build.ps1` and `run.ps1`.
+- Review the project configuration, assets, and dependencies together; build/release work is not a replacement for an implementation assignment.
+- Each member reviews one test case from another member's feature and confirms integration before the final presentation.
+- Before submission, the team runs the full application from a fresh clone and verifies all assigned demonstrations.
 
 ---
 

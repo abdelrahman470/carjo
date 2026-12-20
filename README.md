@@ -37,56 +37,59 @@ The project was designed to achieve the following objectives:
 
 ## 2.1 Team Distribution
 
-The implementation is divided into five focused responsibilities so every team member can study, explain, demonstrate, and maintain a clearly defined part of the project.
+The implementation is divided into five balanced responsibilities. Every member owns an independent source module, must understand the related data flow, and must demonstrate and answer questions about that module.
 
 | Team Member | Primary Responsibility | Files | Main Topics to Explain |
 |---|---|---|---|
-| **member1** | Application orchestration and initialization | `main.cpp`, `Project1.slnx` | GLFW initialization, full-screen window, GLAD loading, main render loop, frame timing, resource cleanup |
-| **member2** | Vehicle behavior and user input | `car.cpp`, `car.h` | Keyboard callbacks, acceleration, braking, friction, steering, wheel rotation, road limits, mouse camera input |
-| **member3** | Rendering, geometry, shaders, textures, and HUD | `renderer.cpp`, `renderer.h`, `src/glad.c` | VAO/VBO/EBO, shader compilation, lighting, matrices, procedural geometry, textures, speedometer and score display |
-| **member4** | World environment and game objects | `world.cpp`, `world.h` | Day/night colors, sun and moon, trees, billboards, road borders, coins, collection and recycling logic |
-| **member5** | Build, assets, integration, testing, and documentation | `Project1.vcxproj`, `build.ps1`, `run.ps1`, `README.md`, asset files | Build configuration, relative paths, platform toolset, runtime dependencies, asset loading, testing, GitHub delivery |
+| **Abdelrahman Mohamed Mahmoud Elsayed** | Application lifecycle, camera, audio, and main render flow | `main.cpp`, `globals.h` | GLFW/GLAD initialization, full-screen window, frame loop, frame timing, camera modes, engine audio, and cleanup |
+| **Ammar Tarek Salama Mohamed** | Vehicle behavior and user interaction | `car.cpp`, `car.h` | Keyboard and mouse callbacks, acceleration, braking, friction, steering, wheel rotation, and collision response |
+| **Ammar Yasser Anwar Hamed** | Geometry, shaders, and lighting | `renderer.cpp`, `renderer.h`, `src/glad.c` | Vertex/fragment shaders, VAO/VBO/EBO, procedural meshes, matrices, textures, and lighting |
+| **Ali Abdeltawab Abdelrahman Suleiman** | World environment and collectible objects | `world.cpp`, `world.h` | Day/night colors, sun and moon, trees, billboards, road borders, coin collection, and recycling |
+| **Ahmed Abdellatif Abdelaziz** | HUD, build integration, assets, and testing | `globals.h`, `Project1.vcxproj`, `build.ps1`, `run.ps1`, asset files | HUD and speedometer, project configuration, asset loading, build/run scripts, testing, and GitHub delivery |
 
 ### Individual Study Checklist
 
-#### member1 — Application and Main Loop
+#### Abdelrahman Mohamed Mahmoud Elsayed — Application and Main Loop
 
-- Understand the complete startup sequence from `main()`.
-- Trace initialization of GLFW, GLAD, shaders, meshes, textures, audio, and coins.
-- Explain the per-frame update/render sequence.
-- Explain frame-time clamping and cleanup when the application closes.
+- Explain the complete startup sequence in `main()`.
+- Trace the initialization of GLFW, GLAD, shaders, meshes, textures, audio, and coins.
+- Explain external and forward-facing camera calculation.
+- Explain frame timing, the main loop, and resource cleanup.
+- Demonstrate the application lifecycle and answer at least three implementation questions.
 
-#### member2 — Vehicle and Input
+#### Ammar Tarek Salama Mohamed — Vehicle and Input
 
 - Understand all keyboard and mouse callback functions.
 - Explain acceleration, reverse motion, friction, steering, and hand braking.
 - Trace `carSpeed`, `carYaw`, `steerAngle`, and `wheelAngle`.
 - Explain road and tree collision response.
+- Demonstrate the vehicle controls and answer at least three implementation questions.
 
-#### member3 — Graphics and User Interface
+#### Ammar Yasser Anwar Hamed — Geometry and Graphics
 
 - Explain the Vertex Shader and Fragment Shader.
 - Demonstrate Model, View, and Projection matrices.
 - Explain ambient, diffuse, and specular lighting.
 - Trace mesh construction and vertex attribute layout.
-- Explain the `Mesh` structure, textures, and HUD drawing.
+- Explain VAO, VBO, EBO, and procedural geometry.
+- Demonstrate one mesh and one lighting change.
 
-#### member4 — World and Collectibles
+#### Ali Abdeltawab Abdelrahman Suleiman — World and Collectibles
 
 - Explain procedural generation of the road, trees, curbs, and billboards.
 - Demonstrate the day/night system.
 - Explain coin initialization, collision detection, score updates, and recycling.
 - Identify how the world remains centered around the moving vehicle.
+- Demonstrate the day/night toggle and one coin-collection cycle.
 
-#### member5 — Build and Project Delivery
+#### Ahmed Abdellatif Abdelaziz — HUD, Assets, and Delivery
 
+- Explain the HUD speedometer, digit drawing, and camera indicators.
+- Explain the shared `Mesh` structure and global constants used by rendering.
 - Explain the Visual Studio project configuration and `x64` platform.
 - Demonstrate `build.ps1` and `run.ps1`.
-- Explain Include directories, Library directories, and linker dependencies.
-- Verify required assets and Visual C++ runtime requirements.
-- Present the project architecture and test cases from the documentation.
-
-> **Name update:** Replace `member1` through `member5` with the actual student names or student IDs before the final presentation.
+- Verify `image_1.jpg`, `Car Sound.wav`, libraries, and test cases.
+- Present the clean-build, asset-loading, and GitHub delivery procedure.
 
 ---
 

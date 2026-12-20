@@ -182,6 +182,16 @@ Project1/
 
 ## 7. Building the Project
 
+For a one-click setup, clone the repository and run:
+
+```powershell
+Set-Location "<repository-folder>"
+powershell -ExecutionPolicy Bypass -File .\build.ps1 -Configuration Debug -Platform x64
+powershell -ExecutionPolicy Bypass -File .\run.ps1 -Configuration Debug
+```
+
+`build.ps1` automatically searches for Visual Studio or Visual Studio Build Tools and invokes MSBuild.
+
 ### Method 1: Visual Studio
 
 1. Open `Project1.slnx`.

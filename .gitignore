@@ -1,0 +1,93 @@
+# Visual Studio
+.vs/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+*.VC.db
+*.VC.VC.opendb
+ipch/
+
+# Build output
+[Dd]ebug/
+[Dd]ebugPublic/
+[Rr]elease/
+[Rr]eleases/
+x64/
+x86/
+[Aa][Rr][Mm]/
+[Aa][Rr][Mm]64/
+bld/
+[Bb]in/
+[Oo]bj/
+
+# Compiled executables and libraries
+*.exe
+*.dll
+*.so
+*.dylib
+*.pdb
+*.idb
+*.ilk
+*.exp
+*.iobj
+*.ipdb
+*.lib
+!Project1/lib/*.lib
+
+# Compiled source and linker files
+*.obj
+*.o
+*.tlog
+*.lastbuildstate
+*.log
+*.recipe
+*.aps
+*.ncb
+*.opendb
+
+# Test and coverage artifacts
+TestResults/
+*.trx
+*.coverage
+*.coveragexml
+
+# OS files
+.DS_Store
+Thumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# Editor and temporary files
+.vscode/
+.idea/
+*.swp
+*.tmp
+*.bak
+*~
+
+# Duplicate project files and bundled vendor documentation
+/Project1.vcxproj
+/Project1.vcxproj.filters
+/Project1.vcxproj.user
+/Car Sound.wav
+/image_1.jpg
+/include/
+/lib/
+/src/
+/car.cpp
+/car.h
+/globals.h
+/main.cpp
+/renderer.cpp
+/renderer.h
+/world.cpp
+/world.h
+/Project1/include/doc/
+/Project1/include/test/
+/Project1/include/util/
+/Project1/include/readme.md
+/Project1/include/manual.md
+/Project1/include/copying.txt
+/Project1/include/CMakeLists.txt
+/Project1/include/cmake/

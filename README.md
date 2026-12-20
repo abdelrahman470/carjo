@@ -35,6 +35,61 @@ The project was designed to achieve the following objectives:
 
 ---
 
+## 2.1 Team Distribution
+
+The implementation is divided into five focused responsibilities so every team member can study, explain, demonstrate, and maintain a clearly defined part of the project.
+
+| Team Member | Primary Responsibility | Files | Main Topics to Explain |
+|---|---|---|---|
+| **member1** | Application orchestration and initialization | `main.cpp`, `Project1.slnx` | GLFW initialization, full-screen window, GLAD loading, main render loop, frame timing, resource cleanup |
+| **member2** | Vehicle behavior and user input | `car.cpp`, `car.h` | Keyboard callbacks, acceleration, braking, friction, steering, wheel rotation, road limits, mouse camera input |
+| **member3** | Rendering, geometry, shaders, textures, and HUD | `renderer.cpp`, `renderer.h`, `src/glad.c` | VAO/VBO/EBO, shader compilation, lighting, matrices, procedural geometry, textures, speedometer and score display |
+| **member4** | World environment and game objects | `world.cpp`, `world.h` | Day/night colors, sun and moon, trees, billboards, road borders, coins, collection and recycling logic |
+| **member5** | Build, assets, integration, testing, and documentation | `Project1.vcxproj`, `build.ps1`, `run.ps1`, `README.md`, asset files | Build configuration, relative paths, platform toolset, runtime dependencies, asset loading, testing, GitHub delivery |
+
+### Individual Study Checklist
+
+#### member1 — Application and Main Loop
+
+- Understand the complete startup sequence from `main()`.
+- Trace initialization of GLFW, GLAD, shaders, meshes, textures, audio, and coins.
+- Explain the per-frame update/render sequence.
+- Explain frame-time clamping and cleanup when the application closes.
+
+#### member2 — Vehicle and Input
+
+- Understand all keyboard and mouse callback functions.
+- Explain acceleration, reverse motion, friction, steering, and hand braking.
+- Trace `carSpeed`, `carYaw`, `steerAngle`, and `wheelAngle`.
+- Explain road and tree collision response.
+
+#### member3 — Graphics and User Interface
+
+- Explain the Vertex Shader and Fragment Shader.
+- Demonstrate Model, View, and Projection matrices.
+- Explain ambient, diffuse, and specular lighting.
+- Trace mesh construction and vertex attribute layout.
+- Explain the `Mesh` structure, textures, and HUD drawing.
+
+#### member4 — World and Collectibles
+
+- Explain procedural generation of the road, trees, curbs, and billboards.
+- Demonstrate the day/night system.
+- Explain coin initialization, collision detection, score updates, and recycling.
+- Identify how the world remains centered around the moving vehicle.
+
+#### member5 — Build and Project Delivery
+
+- Explain the Visual Studio project configuration and `x64` platform.
+- Demonstrate `build.ps1` and `run.ps1`.
+- Explain Include directories, Library directories, and linker dependencies.
+- Verify required assets and Visual C++ runtime requirements.
+- Present the project architecture and test cases from the documentation.
+
+> **Name update:** Replace `member1` through `member5` with the actual student names or student IDs before the final presentation.
+
+---
+
 ## 3. Key Features
 
 ### 3.1 Vehicle Simulation

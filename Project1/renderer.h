@@ -30,6 +30,8 @@ unsigned int loadTexture(const char* path);
 void setModel(glm::mat4 m);
 void setColor(float r, float g, float b);
 void setTex(unsigned int tex);
+void setGlow(float r, float g, float b);
 // ==================== HUD =============================================================
 void drawDigit(int d, float x, float y, float w, float h, glm::mat4& iden);
 void drawHUD(float speed, float maxSpeed);
+void drawGameOver(int finalScore, bool blink);

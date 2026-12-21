@@ -45,7 +45,8 @@ Responsibilities are divided by complete features rather than by whole files. So
 | **Ammar Tarek Salama Mohamed** | Vehicle controls, movement, and collisions | `car.cpp`, `car.h`; vehicle state and constants in `globals.h` | Trace keyboard input into acceleration, braking, friction, steering, wheel animation, and collision response; demonstrate and test vehicle controls and road/tree boundaries |
 | **Ammar Yasser Anwar Hamed** | OpenGL rendering pipeline and lighting | Shader and mesh/rendering code in `renderer.cpp`, `renderer.h`; `Mesh` in `globals.h`; `src/glad.c` | Explain the vertex/index data flow, VAO/VBO/EBO, procedural primitives, Model/View/Projection transforms, shader stages, and ambient/diffuse/specular lighting; demonstrate a rendered object and its lighting |
 | **Ali Abdeltawab Abdelrahman Suleiman** | Environment and world rendering | `world.cpp`, `world.h`; environment draw calls in `main.cpp` | Trace how road surroundings are positioned and drawn; explain day/night lighting, sun/moon, trees, billboards, and road borders; demonstrate and test the environment features |
-| **Ahmed Abdellatif Abdelaziz** | Gameplay feedback: collectibles, HUD, and engine audio | Coin/score code in `world.cpp`, `world.h`; HUD code in `renderer.cpp`, `renderer.h`; engine audio section in `main.cpp` | Trace a coin from initialization to collection, score update, and HUD display; explain speedometer values/colors and speed-responsive audio; demonstrate and test scoring, HUD, and audio behavior |
+| **Ahmed Abdellatif Abdelaziz** | HUD and engine audio | HUD code in `renderer.cpp`, `renderer.h` (`drawDigit`, `drawHUD`); engine audio section in `main.cpp` | Explain the speedometer values and colors, the speed needle, the score display, and camera-mode indicators; trace speed-responsive volume and pitch; demonstrate and test HUD and audio behavior |
+| **Ahmed Mohamed Ibrahim** | Collectible coins and scoring | `Coin` struct and `initCoins`, `updateCoins`, `drawCoins` in `world.cpp`, `world.h`; `score` in `globals.h`; coin update call in `main.cpp` | Trace a coin from initialization through rotation, distance-based collection, score increment, and recycling; demonstrate and test coin collection and the score counter |
 
 ---
 
@@ -294,6 +295,8 @@ The application includes asset-directory discovery in `main.cpp` so that the pro
 | `Space` | Hand brake |
 | `C` | Switch between camera modes |
 | `T` | Toggle day and night |
+| `L` | Toggle the headlights on and off |
+| `R` | Restart after a crash (game over) |
 | Left mouse button + mouse movement | Rotate the external camera |
 | Mouse wheel | Change camera distance |
 | `Esc` | Exit the application |

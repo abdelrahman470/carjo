@@ -43,12 +43,34 @@ uniform bool      useTexture;
 uniform sampler2D tex;
 uniform bool      isHUD;
 
+uniform bool      isSky;       // full-screen gradient background
+uniform vec3      skyTop;
+uniform vec3      skyBottom;
+uniform vec3      fogColor;     // distance fog (matches the horizon)
+uniform float     fogStart;
+uniform float     fogEnd;
+uniform bool      emissive;     // self-lit (lights, sun/moon, coins) - ignores shading
+
 void main()
 {
+    // Vertical gradient sky (drawn as a full-screen quad, TexCoord.y = 0 bottom -> 1 top)
+    if(isSky) {
+        FragColor = vec4(mix(skyBottom, skyTop, clamp(TexCoord.y, 0.0, 1.0)), 1.0);
+        return;
+    }
+
     vec3 base = useTexture ? texture(tex, TexCoord).rgb : objectColor;
 
     if(isHUD) {
         FragColor = vec4(base, 1.0);
+        return;
+    }
+
+    // Self-lit surfaces glow at full colour (still fade into the fog far away)
+    if(emissive) {
+        float d = length(FragPos - viewPos);
+        float ff = clamp((fogEnd - d) / (fogEnd - fogStart), 0.0, 1.0);
+        FragColor = vec4(mix(fogColor, base, ff), 1.0);
         return;
     }
 
@@ -63,7 +85,12 @@ void main()
     float spec       = pow(max(dot(viewDir, reflectDir), 0.0), 32.0);
     vec3  specular   = 0.3 * spec * lightColor;
 
-    FragColor = vec4((ambient + diffuse + specular) * base, 1.0);
+    vec3 lit = (ambient + diffuse + specular) * base;
+
+    // Distance fog: distant geometry melts into the horizon colour
+    float dist = length(FragPos - viewPos);
+    float f    = clamp((fogEnd - dist) / (fogEnd - fogStart), 0.0, 1.0);
+    FragColor  = vec4(mix(fogColor, lit, f), 1.0);
 }
 )";
 
@@ -298,12 +325,20 @@ void setModel(glm::mat4 m) {
 }
 void setColor(float r, float g, float b) {
     glUniform1i(glGetUniformLocation(gShader, "useTexture"), 0);
+    glUniform1i(glGetUniformLocation(gShader, "emissive"), 0);
     glUniform3f(glGetUniformLocation(gShader, "objectColor"), r, g, b);
 }
 void setTex(unsigned int tex) {
     glUniform1i(glGetUniformLocation(gShader, "useTexture"), 1);
+    glUniform1i(glGetUniformLocation(gShader, "emissive"), 0);
     glActiveTexture(GL_TEXTURE0);
     glBindTexture(GL_TEXTURE_2D, tex);
+}
+// Self-lit colour for lights / glowing parts
+void setGlow(float r, float g, float b) {
+    glUniform1i(glGetUniformLocation(gShader, "useTexture"), 0);
+    glUniform1i(glGetUniformLocation(gShader, "emissive"), 1);
+    glUniform3f(glGetUniformLocation(gShader, "objectColor"), r, g, b);
 }
 
 // ==================== HUD =============================================================
@@ -374,6 +409,37 @@ void drawHUD(float speed, float maxSpeed) {
     drawDigit((kmh % 100) / 10, cx, dy, dw, dh, iden);
     drawDigit(kmh % 10, cx + dw + 3.0f, dy, dw, dh, iden);
 
+    // ---- RPM tachometer (left of the speedometer) ------------------------
+    float tx = cx - 230.0f, ty = 95.0f, TR = 62.0f;
+    setColor(0.15f, 0.15f, 0.20f);
+    setModel(glm::scale(glm::translate(iden, glm::vec3(tx, ty, 0)), glm::vec3(TR * 2.2f, TR * 2.2f, 1))); boxMesh.draw();
+    setColor(0.35f, 0.35f, 0.40f);
+    setModel(glm::scale(glm::translate(iden, glm::vec3(tx, ty, 0)), glm::vec3(TR * 2.0f, TR * 2.0f, 1))); boxMesh.draw();
+    setColor(0.12f, 0.12f, 0.16f);
+    setModel(glm::scale(glm::translate(iden, glm::vec3(tx, ty, 0)), glm::vec3(TR * 1.82f, TR * 1.82f, 1))); boxMesh.draw();
+
+    // Fake gear-based RPM: needle climbs through each gear then snaps back down
+    float sr = glm::clamp(fabsf(speed) / maxSpeed, 0.0f, 1.0f);
+    float gearPos = sr * 5.0f;
+    float gearFrac = gearPos - floorf(gearPos);
+    float rpmRatio = (sr < 0.01f) ? 0.12f : glm::clamp(0.18f + 0.78f * gearFrac, 0.0f, 1.0f);
+
+    int   tbars = 24;
+    for (int i = 0; i < tbars; i++) {
+        float t = (float)i / tbars, ang = sA + t * (eA - sA);
+        float bx = tx + cosf(ang) * TR * 0.75f, by = ty + sinf(ang) * TR * 0.75f;
+        if (t < rpmRatio) setColor((t > 0.78f) ? 1.0f : 0.95f, (t > 0.78f) ? 0.25f : 0.55f, (t > 0.78f) ? 0.2f : 0.1f);
+        else              setColor(t > 0.78f ? 0.45f : 0.33f, 0.30f, 0.33f);
+        glm::mat4 bar = glm::rotate(glm::translate(iden, glm::vec3(bx, by, 0)), ang, glm::vec3(0, 0, 1));
+        setModel(glm::scale(bar, glm::vec3(3.0f, 11.0f, 1.0f))); boxMesh.draw();
+    }
+    float tna = sA + rpmRatio * (eA - sA);
+    setColor(1.0f, 0.6f, 0.2f);
+    glm::mat4 tndl = glm::translate(glm::rotate(glm::translate(iden, glm::vec3(tx, ty, 0)), tna - 1.65f, glm::vec3(0, 0, 1)), glm::vec3(0, TR * 0.28f, 0));
+    setModel(glm::scale(tndl, glm::vec3(2.2f, TR * 0.62f, 1.0f))); boxMesh.draw();
+    setColor(0.9f, 0.6f, 0.2f);
+    setModel(glm::scale(glm::translate(iden, glm::vec3(tx, ty, 0)), glm::vec3(9, 9, 1))); boxMesh.draw();
+
     float sx = 110.0f, sy = 70.0f;
     setColor(0.15f, 0.15f, 0.20f);
     setModel(glm::scale(glm::translate(iden, glm::vec3(sx, sy, 0)), glm::vec3(196, 72, 1))); boxMesh.draw();
@@ -398,6 +464,68 @@ void drawHUD(float speed, float maxSpeed) {
         setModel(glm::scale(glm::translate(iden, glm::vec3(SCR_WIDTH - 22.0f, SCR_HEIGHT - 18.0f - i * 22.0f, 0)), glm::vec3(34, 18, 1))); boxMesh.draw();
         setColor(cc[i][0], cc[i][1], cc[i][2]);
         setModel(glm::scale(glm::translate(iden, glm::vec3(SCR_WIDTH - 22.0f, SCR_HEIGHT - 18.0f - i * 22.0f, 0)), glm::vec3(act ? 15.0f : 7.0f, act ? 15.0f : 7.0f, 1))); boxMesh.draw();
+    }
+
+    glUniform1i(glGetUniformLocation(gShader, "isHUD"), 0);
+    glEnable(GL_DEPTH_TEST);
+}
+
+// ==================== GAME OVER =======================================================
+void drawGameOver(int finalScore, bool blink) {
+    glm::mat4 ortho = glm::ortho(0.0f, (float)SCR_WIDTH, 0.0f, (float)SCR_HEIGHT, -1.0f, 1.0f);
+    glm::mat4 iden = glm::mat4(1.0f);
+    glUniformMatrix4fv(glGetUniformLocation(gShader, "projection"), 1, GL_FALSE, glm::value_ptr(ortho));
+    glUniformMatrix4fv(glGetUniformLocation(gShader, "view"), 1, GL_FALSE, glm::value_ptr(iden));
+    glDisable(GL_DEPTH_TEST);
+    glUniform1i(glGetUniformLocation(gShader, "isHUD"), 1);
+
+    auto bar = [&](float x, float y, float w, float h) {
+        setModel(glm::scale(glm::translate(iden, glm::vec3(x, y, 0)), glm::vec3(w, h, 1)));
+        boxMesh.draw();
+        };
+
+    float cx = SCR_WIDTH * 0.5f, cy = SCR_HEIGHT * 0.5f;
+
+    // Dark overlay
+    setColor(0.04f, 0.02f, 0.03f);
+    bar(cx, cy, (float)SCR_WIDTH, (float)SCR_HEIGHT);
+
+    // Red "CRASHED" banner with an X mark
+    setColor(0.75f, 0.09f, 0.09f);
+    bar(cx, cy + 150.0f, 540.0f, 96.0f);
+    setColor(0.12f, 0.03f, 0.03f);
+    bar(cx, cy + 150.0f, 516.0f, 72.0f);
+    setColor(1.0f, 0.85f, 0.2f);
+    for (float a : {45.0f, -45.0f}) {
+        glm::mat4 m = glm::rotate(glm::translate(iden, glm::vec3(cx, cy + 150.0f, 0)),
+            glm::radians(a), glm::vec3(0, 0, 1));
+        setModel(glm::scale(m, glm::vec3(78.0f, 13.0f, 1.0f)));
+        boxMesh.draw();
+    }
+
+    // Final score: coin icon + big digits
+    setColor(1.0f, 0.85f, 0.1f);
+    bar(cx - 120.0f, cy, 46.0f, 46.0f);
+    setColor(1.0f, 0.95f, 0.3f);
+    float dw = 46.0f, dh = 64.0f, dy = cy - dh / 2.0f;
+    drawDigit(finalScore / 100, cx - 20.0f, dy, dw, dh, iden);
+    drawDigit((finalScore % 100) / 10, cx + 45.0f, dy, dw, dh, iden);
+    drawDigit(finalScore % 10, cx + 110.0f, dy, dw, dh, iden);
+
+    // Blinking restart hint: green key with an "R"
+    if (blink) {
+        setColor(0.2f, 0.85f, 0.3f);
+        bar(cx, cy - 150.0f, 150.0f, 70.0f);
+        setColor(1.0f, 1.0f, 1.0f);
+        float lx = cx, ly = cy - 150.0f;         // letter R from boxes
+        bar(lx - 16.0f, ly, 9.0f, 44.0f);                 // spine
+        bar(lx, ly + 18.0f, 22.0f, 9.0f);                 // top
+        bar(lx, ly + 2.0f, 22.0f, 9.0f);                  // middle
+        bar(lx + 12.0f, ly + 11.0f, 9.0f, 23.0f);         // upper-right vertical
+        glm::mat4 leg = glm::rotate(glm::translate(iden, glm::vec3(lx + 7.0f, ly - 12.0f, 0)),
+            glm::radians(-35.0f), glm::vec3(0, 0, 1));
+        setModel(glm::scale(leg, glm::vec3(9.0f, 26.0f, 1.0f)));
+        boxMesh.draw();
     }
 
     glUniform1i(glGetUniformLocation(gShader, "isHUD"), 0);

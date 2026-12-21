@@ -2,7 +2,9 @@
 #include "renderer.h"
 #include "world.h"
 #include "car.h"
+#ifdef _WIN32
 #include <direct.h>
+#endif
 #include <filesystem>
 
 #define MINIAUDIO_IMPLEMENTATION
@@ -15,6 +17,8 @@ float     carYaw = 0.0f;
 float     carSpeed = 0.0f;
 float     wheelAngle = 0.0f;
 float     steerAngle = 0.0f;
+float     carRoll = 0.0f;
+float     carPitch = 0.0f;
 
 const float MAX_SPEED = 100.0f;
 const float CAR_ACCEL = 20.0f;
@@ -46,9 +50,20 @@ unsigned int gShader = 0;
 float dayTime = 0.5f;
 float daySpeed = 0.004f;
 bool  isNight = false;
+float dayBlend = 0.0f;
+float dayTarget = 0.0f;
 
 // Score
 int score = 0;
+
+// Game state / crash
+int   gameState = 0;
+float shakeTime = 0.0f;
+float shakeMag = 0.0f;
+bool  crashSoundPending = false;
+float crashVolume = 0.0f;
+bool  brakeLight = false;
+bool  headlightsOn = true;
 
 // Trees
 const int   TREE_COUNT = 22;
@@ -59,6 +74,7 @@ Mesh boxMesh, wheelMesh, sphereMesh;
 
 ma_engine audioEngine;
 ma_sound  engineSound;
+ma_sound  crashSound;
 
 static void setAssetWorkingDirectory() {
     std::filesystem::path directory = std::filesystem::current_path();
@@ -66,7 +82,7 @@ static void setAssetWorkingDirectory() {
     for (int level = 0; level < 6; ++level) {
         if (std::filesystem::exists(directory / "image_1.jpg") ||
             std::filesystem::exists(directory / "Car Sound.wav")) {
-            _chdir(directory.string().c_str());
+            std::filesystem::current_path(directory);
             return;
         }
         if (!directory.has_parent_path()) break;
@@ -110,6 +126,11 @@ int main() {
     ma_sound_set_volume(&engineSound, 0.0f);
     ma_sound_start(&engineSound);
 
+    // One-shot crash sound (fired on impact)
+    ma_sound_init_from_file(&audioEngine, "crash.wav", 0, NULL, NULL, &crashSound);
+    ma_sound_set_looping(&crashSound, MA_FALSE);
+    ma_sound_set_volume(&crashSound, 0.0f);
+
     glEnable(GL_DEPTH_TEST);
     glEnable(GL_MULTISAMPLE);
 
@@ -129,6 +150,16 @@ int main() {
     std::vector<float> rV; std::vector<unsigned int> rI;
     buildRoad(rV, rI, ROAD_HW, 200.0f, 80.0f);
     Mesh roadMesh; roadMesh.init(rV, rI);
+
+    // Full-screen quad in NDC for the gradient sky (pos, normal, uv)
+    std::vector<float> skV = {
+        -1,-1,0,  0,0,1,  0,0,
+         1,-1,0,  0,0,1,  1,0,
+         1, 1,0,  0,0,1,  1,1,
+        -1, 1,0,  0,0,1,  0,1,
+    };
+    std::vector<unsigned int> skI = { 0,1,2, 0,2,3 };
+    Mesh skyQuad; skyQuad.init(skV, skI);
 
     // ---- Textures -------------------------------------------
     unsigned int groundTex = makeCheckerTex(60, 110, 40, 50, 95, 35, 48);
@@ -150,6 +181,8 @@ int main() {
     }
 
     initCoins();
+    initTraffic();
+    initPedestrians();
 
     float lastFrame = 0.0f;
 
@@ -170,6 +203,7 @@ int main() {
         float speedRatio = fabsf(carSpeed) / MAX_SPEED;
         float targetVolume = speedRatio * 1.2f;
         if (targetVolume > 1.0f) targetVolume = 1.0f;
+        if (gameState == 1) targetVolume = 0.0f;   // engine cuts out on crash
         float targetPitch = 0.8f + speedRatio * 1.0f;
 
         // -------- SMOOTH TRANSITION --------------------------
@@ -178,11 +212,25 @@ int main() {
 
         ma_sound_set_volume(&engineSound, currentVolume);
         ma_sound_set_pitch(&engineSound, currentPitch);
-        updateCoins(dt);
+
+        // Fire the crash sound on impact
+        if (crashSoundPending) {
+            ma_sound_seek_to_pcm_frame(&crashSound, 0);
+            ma_sound_set_volume(&crashSound, crashVolume);
+            ma_sound_start(&crashSound);
+            crashSoundPending = false;
+        }
+
+        if (gameState == 0) {
+            updateCoins(dt);
+            updateTraffic(dt);
+            updatePedestrians(dt);
+        }
+        updateSmoke(dt);   // puffs keep drifting/fading even after a crash
 
         // ======== CAMERA =====================================
         glm::vec3 camPos;
-        glm::mat4 view;
+        glm::vec3 camTarget = carPos + glm::vec3(0, 1.0f, 0);
         float rad = glm::radians(carYaw);
 
         if (camMode == 0) {
@@ -190,13 +238,22 @@ int main() {
             float cRad = glm::radians(cYaw);
             camPos = carPos + glm::vec3(sinf(cRad) * camDist, camHeight, cosf(cRad) * camDist)
                 + glm::vec3(0, 1, 0);
-            view = glm::lookAt(camPos, carPos + glm::vec3(0, 1, 0), glm::vec3(0, 1, 0));
         }
         else {
             glm::vec3 front = glm::vec3(-sinf(rad), 0, -cosf(rad));
             camPos = carPos + front * 10.0f + glm::vec3(0, 2.0f, 0);
-            view = glm::lookAt(camPos, carPos + glm::vec3(0, 1.0f, 0), glm::vec3(0, 1, 0));
         }
+
+        // Screen shake after an impact
+        if (shakeTime > 0.0f) {
+            shakeTime -= dt;
+            float s = (shakeTime < 0.0f ? 0.0f : shakeTime) * shakeMag * 2.2f;
+            camPos += glm::vec3(sinf(now * 91.0f) * s,
+                sinf(now * 133.0f) * s,
+                cosf(now * 77.0f) * s);
+        }
+
+        glm::mat4 view = glm::lookAt(camPos, camTarget, glm::vec3(0, 1, 0));
 
         glm::mat4 proj = glm::perspective(glm::radians(60.0f),
             (float)SCR_WIDTH / SCR_HEIGHT, 0.1f, 600.0f);
@@ -205,18 +262,45 @@ int main() {
         glm::vec3 skyColor, lightColor, lightPos;
         getDayNightColors(skyColor, lightColor, lightPos);
 
+        // Gradient sky + fog colours, eased by the same dayBlend
+        glm::vec3 dayTop(0.25f, 0.50f, 0.90f), dayBot(0.72f, 0.86f, 0.99f);
+        glm::vec3 nightTop(0.02f, 0.02f, 0.08f), nightBot(0.09f, 0.10f, 0.20f);
+        glm::vec3 skyTop = glm::mix(dayTop, nightTop, dayBlend);
+        glm::vec3 skyBottom = glm::mix(dayBot, nightBot, dayBlend);
+        glm::vec3 fogColor = skyBottom;   // horizon colour
+
         // ======== RENDER =====================================
-        glClearColor(skyColor.x, skyColor.y, skyColor.z, 1.0f);
+        glClearColor(skyBottom.x, skyBottom.y, skyBottom.z, 1.0f);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
         glUseProgram(gShader);
+
+        // Shared sky/fog uniforms
+        glUniform3fv(glGetUniformLocation(gShader, "skyTop"), 1, glm::value_ptr(skyTop));
+        glUniform3fv(glGetUniformLocation(gShader, "skyBottom"), 1, glm::value_ptr(skyBottom));
+        glUniform3fv(glGetUniformLocation(gShader, "fogColor"), 1, glm::value_ptr(fogColor));
+        glUniform1f(glGetUniformLocation(gShader, "fogStart"), 70.0f);
+        glUniform1f(glGetUniformLocation(gShader, "fogEnd"), 450.0f);
+
+        // ----- Gradient sky background (identity matrices, no depth) -----
+        glm::mat4 iden(1.0f);
+        glUniform1i(glGetUniformLocation(gShader, "isSky"), 1);
+        glUniformMatrix4fv(glGetUniformLocation(gShader, "model"), 1, GL_FALSE, glm::value_ptr(iden));
+        glUniformMatrix4fv(glGetUniformLocation(gShader, "view"), 1, GL_FALSE, glm::value_ptr(iden));
+        glUniformMatrix4fv(glGetUniformLocation(gShader, "projection"), 1, GL_FALSE, glm::value_ptr(iden));
+        glDisable(GL_DEPTH_TEST);
+        skyQuad.draw();
+        glEnable(GL_DEPTH_TEST);
+        glUniform1i(glGetUniformLocation(gShader, "isSky"), 0);
+
+        // Real 3D matrices + lighting
         glUniformMatrix4fv(glGetUniformLocation(gShader, "view"), 1, GL_FALSE, glm::value_ptr(view));
         glUniformMatrix4fv(glGetUniformLocation(gShader, "projection"), 1, GL_FALSE, glm::value_ptr(proj));
         glUniform3fv(glGetUniformLocation(gShader, "lightPos"), 1, glm::value_ptr(lightPos));
         glUniform3fv(glGetUniformLocation(gShader, "viewPos"), 1, glm::value_ptr(camPos));
         glUniform3fv(glGetUniformLocation(gShader, "lightColor"), 1, glm::value_ptr(lightColor));
 
-        // ===== Sky ===========================================
+        // ===== Sky (sun / moon) ==============================
         drawSkyAndSun(camPos, skyColor);
 
         // ===== Ground ========================================
@@ -239,6 +323,9 @@ int main() {
             roadMesh.draw();
         }
 
+        // ===== Skid marks (on top of the road) ===============
+        drawSkidMarks();
+
         // ===== Trees =========================================
         {
             float tSnapZ = floorf(carPos.z / TREE_SPACING) * TREE_SPACING;
@@ -254,11 +341,24 @@ int main() {
         drawRoadBorders(carPos.z, carPos.x);
         drawCoins();
 
+        // ===== Traffic + pedestrians =========================
+        drawTraffic();
+        drawPedestrians();
+
         // ===== Car ===========================================
         drawCar(carYaw, carPos, wheelAngle, steerAngle, bodyTex, wheelTex);
 
+        // ===== Tyre smoke / dust (on top of the car) =========
+        drawSmoke();
+
         // ===== HUD ===========================================
         drawHUD(carSpeed, MAX_SPEED);
+
+        // ===== Game-over overlay =============================
+        if (gameState == 1) {
+            bool blink = fmodf(now, 1.0f) < 0.6f;
+            drawGameOver(score, blink);
+        }
 
         // ===== Restore 3D matrices ===========================
         glUniformMatrix4fv(glGetUniformLocation(gShader, "view"), 1, GL_FALSE, glm::value_ptr(view));
@@ -269,12 +369,14 @@ int main() {
 
     // ======== CLEANUP =================================================================
     ma_sound_uninit(&engineSound);
+    ma_sound_uninit(&crashSound);
     ma_engine_uninit(&audioEngine);
     boxMesh.cleanup();
     wheelMesh.cleanup();
     sphereMesh.cleanup();
     groundMesh.cleanup();
     roadMesh.cleanup();
+    skyQuad.cleanup();
     glDeleteProgram(gShader);
     glfwTerminate();
 

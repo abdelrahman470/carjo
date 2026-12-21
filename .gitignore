@@ -91,3 +91,6 @@ $RECYCLE.BIN/
 /Project1/include/copying.txt
 /Project1/include/CMakeLists.txt
 /Project1/include/cmake/
+
+# Linux build output (compiled binary, no extension)
+/Project1/Project1

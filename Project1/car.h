@@ -13,3 +13,4 @@ void scroll_callback(GLFWwindow* w, double xoffset, double yoffset);
 void drawCar(float yaw, glm::vec3 pos, float wRot, float steer,
     unsigned int bodyTex, unsigned int wTex);
 void updateCar(float dt);
+void resetGame();

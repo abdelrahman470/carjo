@@ -23,3 +23,24 @@ void drawRoadBorders(float carZ, float carX);
 void initCoins();
 void updateCoins(float dt);
 void drawCoins();
+
+// ==================== SKID MARKS ======================================================
+void addSkidMark(glm::vec3 pos, float yaw);
+void drawSkidMarks();
+void clearSkidMarks();
+
+// ==================== TRAFFIC CARS ====================================================
+void initTraffic();
+void updateTraffic(float dt);   // moves cars, recycles them, checks for a crash
+void drawTraffic();
+
+// ==================== PEDESTRIANS =====================================================
+void initPedestrians();
+void updatePedestrians(float dt);
+void drawPedestrians();
+
+// ==================== TYRE SMOKE ======================================================
+void spawnSmoke(glm::vec3 pos);
+void updateSmoke(float dt);
+void drawSmoke();
+void clearSmoke();

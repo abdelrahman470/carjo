@@ -59,6 +59,8 @@ extern float     carYaw;
 extern float     carSpeed;
 extern float     wheelAngle;
 extern float     steerAngle;
+extern float     carRoll;   // body bank into turns
+extern float     carPitch;  // nose dive/squat on brake/accel
 
 extern const float MAX_SPEED;
 extern const float CAR_ACCEL;
@@ -90,9 +92,20 @@ extern unsigned int gShader;
 extern float dayTime;
 extern float daySpeed;
 extern bool  isNight;
+extern float dayBlend;   // 0 = full day, 1 = full night (smoothly animated)
+extern float dayTarget;  // where the T key wants dayBlend to go
 
 // --- Score ---------------------
 extern int score;
+
+// --- Game state / crash --------
+extern int   gameState;         // 0 = playing, 1 = crashed (game over)
+extern float shakeTime;         // remaining screen-shake time
+extern float shakeMag;          // shake strength
+extern bool  crashSoundPending; // request main to fire the crash sound
+extern float crashVolume;       // volume for the crash sound (by impact)
+extern bool  brakeLight;        // rear brake light is on this frame
+extern bool  headlightsOn;      // player headlights toggle (L key)
 
 // --- Trees ---------------------
 extern const int   TREE_COUNT;

@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>دليل الفريق — مشروع محاكاة السيارة ثلاثية الأبعاد</title>
+<style>
+  :root{
+    --bg:#0f1220; --card:#181c2e; --card2:#1f2438; --ink:#eef1ff; --mut:#aab2d5;
+    --line:#2b3150; --accent:#5b8cff; --good:#36d07f; --warn:#ffc04d;
+    --m1:#5b8cff; --m2:#ff7a59; --m3:#36d07f; --m4:#c678ff; --m5:#ffd04d; --m6:#ffb02e;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:linear-gradient(160deg,#0c0f1c,#131832 60%,#0c0f1c);
+    color:var(--ink); font-family:"Segoe UI","Cairo",Tahoma,Arial,sans-serif;
+    line-height:1.85; font-size:16px;
+  }
+  .wrap{max-width:1040px;margin:0 auto;padding:28px 18px 80px}
+  header.hero{
+    text-align:center;padding:40px 20px 26px;border-bottom:1px solid var(--line);margin-bottom:8px
+  }
+  .hero h1{font-size:30px;margin:0 0 8px;letter-spacing:.3px}
+  .hero p{color:var(--mut);margin:4px 0;font-size:15px}
+  .badge{display:inline-block;background:#23294a;border:1px solid var(--line);color:#cdd5fb;
+    padding:3px 12px;border-radius:999px;font-size:13px;margin:4px 3px}
+  nav.toc{
+    position:sticky;top:0;z-index:5;background:rgba(14,18,32,.92);backdrop-filter:blur(8px);
+    border:1px solid var(--line);border-radius:14px;padding:12px;margin:18px 0 26px;
+    display:flex;flex-wrap:wrap;gap:8px;justify-content:center
+  }
+  nav.toc a{color:#dbe1ff;text-decoration:none;font-size:13.5px;background:#1b2038;
+    border:1px solid var(--line);padding:6px 11px;border-radius:9px;transition:.15s}
+  nav.toc a:hover{background:#2a3157;border-color:var(--accent)}
+  section.member{
+    background:var(--card);border:1px solid var(--line);border-radius:16px;
+    padding:0;margin:22px 0;overflow:hidden;border-top:4px solid var(--accent)
+  }
+  .m-head{padding:20px 22px 14px;background:linear-gradient(180deg,rgba(255,255,255,.03),transparent)}
+  .m-head .num{font-size:13px;color:var(--mut);letter-spacing:1px}
+  .m-head h2{margin:2px 0 6px;font-size:22px}
+  .role{display:inline-block;font-weight:600;color:#0c0f1c;padding:4px 12px;border-radius:8px;font-size:14px}
+  .m-body{padding:4px 22px 22px}
+  .files{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px}
+  .files code{background:#101427;border:1px solid var(--line);color:#9fe3ff;padding:3px 9px;border-radius:7px;font-size:13px;font-family:"Consolas",monospace;direction:ltr}
+  h3.lbl{font-size:15px;margin:18px 0 6px;padding-right:12px;border-right:3px solid var(--accent);color:#fff}
+  .summary{background:var(--card2);border:1px dashed var(--line);border-radius:10px;padding:12px 16px;margin:6px 0}
+  .summary b{color:#fff}
+  ul.flow{margin:6px 0;padding-right:22px}
+  ul.flow li{margin:5px 0;color:#dfe4ff}
+  .concepts{background:#141a33;border:1px solid var(--line);border-radius:10px;padding:10px 16px}
+  .concepts .term{color:#ffd277;font-weight:600}
+  .inline{background:#101427;border:1px solid var(--line);color:#9fe3ff;padding:1px 7px;border-radius:6px;font-size:13px;font-family:Consolas,monospace;direction:ltr;display:inline-block}
+  .new{display:inline-block;background:#2a1c10;border:1px solid #6b3f1c;color:#ffb26b;font-size:12px;padding:2px 9px;border-radius:999px;margin-right:6px}
+  footer{margin-top:40px;border-top:1px solid var(--line);padding-top:22px;color:var(--mut);font-size:14px}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:720px){.two{grid-template-columns:1fr}.hero h1{font-size:23px}}
+  table.ctrl{width:100%;border-collapse:collapse;margin-top:8px;font-size:14px}
+  table.ctrl td{border:1px solid var(--line);padding:7px 10px}
+  table.ctrl td:first-child{width:120px;color:#9fe3ff;font-family:Consolas,monospace;direction:ltr;text-align:center}
+  .note{background:#13223a;border:1px solid #27456e;border-radius:10px;padding:12px 16px;margin:10px 0}
+  .note b{color:#9ccbff}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <h1>🏎️ مشروع محاكاة السيارة ثلاثية الأبعاد</h1>
+  <p>دليل الفريق — شرح جزئية كل فرد: إيه اللي عمله، في أنهي ملفات، وإيه مفاهيم الجرافيكس اللي لازم يعرفها</p>
+  <p><span class="badge">C++20</span><span class="badge">OpenGL 3.3 Core</span><span class="badge">GLFW + GLAD</span><span class="badge">GLM</span><span class="badge">miniaudio</span><span class="badge">6 أعضاء</span></p>
+</header>
+
+<div class="note">
+  <b>فكرة المشروع باختصار:</b> لعبة/محاكاة قيادة بعربية ثلاثية الأبعاد على طريق مستمر، فيها بيئة (أشجار – لوحات إعلانات – أرصفة)، نظام نهار/ليل، كوينز تتجمع وسكور، عدّادات على الشاشة (سرعة + لفّات محرك)، صوت محرك بيتغيّر مع السرعة، وعربيات وناس في الشارع — ولو خبطت تخسر. كل الرسم متعمل <b>بروسيجرالي</b> (الأشكال مبنية بالكود مش موديلات جاهزة)، وده بالظبط اللي بيتسأل عليه في مادة الجرافيكس.
+</div>
+
+<nav class="toc">
+  <a href="#m1" style="border-color:var(--m1)">١) عبدالرحمن — الـApp والكاميرا</a>
+  <a href="#m2" style="border-color:var(--m2)">٢) عمار طارق — تحكّم العربية</a>
+  <a href="#m3" style="border-color:var(--m3)">٣) عمار ياسر — الرِندر والإضاءة</a>
+  <a href="#m4" style="border-color:var(--m4)">٤) علي — البيئة والعالم</a>
+  <a href="#m5" style="border-color:var(--m5)">٥) أحمد عبداللطيف — الـHUD والصوت</a>
+  <a href="#m6" style="border-color:var(--m6)">٦) أحمد محمد — الكوينز والسكور</a>
+</nav>
+
+<!-- ============ MEMBER 1 ============ -->
+<section class="member" id="m1" style="border-top-color:var(--m1)">
+  <div class="m-head">
+    <div class="num">العضو الأول</div>
+    <h2>عبدالرحمن محمد محمود السيد</h2>
+    <span class="role" style="background:var(--m1)">تشغيل التطبيق ونظام الكاميرا</span>
+    <div class="files">
+      <code>main.cpp</code><code>globals.h</code><code>car.cpp (callbacks)</code>
+    </div>
+  </div>
+  <div class="m-body">
+    <div class="summary">
+      <b>الخلاصة:</b> أنت المسؤول عن «العمود الفقري» للبرنامج — من أول ما البرنامج يفتح لحد ما الصورة تطلع على الشاشة كل فريم. يعني: فتح النافذة، تجهيز OpenGL، حلقة الرسم (game loop)، وحساب مصفوفتَي الكاميرا (<span class="inline">view</span>) والإسقاط (<span class="inline">projection</span>) + التحكّم في الكاميرا بنوعيها.
+    </div>
+
+    <h3 class="lbl">التفاصيل — إزاي الجزء ده شغّال</h3>
+    <ul class="flow">
+      <li><b>الإقلاع:</b> في <span class="inline">main()</span> بنعمل <span class="inline">glfwInit</span>، ونطلب OpenGL 3.3 Core، نفتح نافذة Full Screen، وبعدين <span class="inline">gladLoadGLLoader</span> عشان نحمّل دوال الـOpenGL.</li>
+      <li><b>حلقة الرسم (Render Loop):</b> كل لفّة بنحسب <span class="inline">dt</span> (الزمن بين فريمين)، نقرا الكيبورد، نحدّث الحالة (<span class="inline">updateCar</span>)، نبني الكاميرا، نرسم المشهد، وبعدين <span class="inline">glfwSwapBuffers</span>.</li>
+      <li><b>مصفوفة الكاميرا (View):</b> بنحسب مكان الكاميرا <span class="inline">camPos</span> وبنعمل <span class="inline">glm::lookAt(camPos, camTarget, up)</span>.</li>
+      <li><b>الإسقاط (Projection):</b> <span class="inline">glm::perspective(60°, aspect, 0.1, 600)</span> — ده اللي بيدّي الإحساس بالعمق.</li>
+      <li><b>الكاميرا لها وضعان</b> (زر <span class="inline">C</span>): كاميرا خلفية بتدور حوالين العربية (Third-person orbit)، وكاميرا أمامية. الماوس بيلفّ الكاميرا (<span class="inline">camYawOff</span>) وعجلة الماوس بتقرّب/تبعّد (<span class="inline">camDist</span>).</li>
+    </ul>
+
+    <h3 class="lbl">مفاهيم الجرافيكس اللي تعرفها</h3>
+    <div class="concepts">
+      <p><span class="term">الفراغات والتحويلات (Coordinate Spaces):</span> النقطة بتمرّ بسلسلة: Model → World → View → Clip → Screen. مصفوفة <b>Model</b> بتحط الجسم في العالم، <b>View</b> بتحوّل للعالم بالنسبة للكاميرا، <b>Projection</b> بتعمل المنظور.</p>
+      <p><span class="term">lookAt:</span> بتبني مصفوفة الكاميرا من 3 حاجات: موقع العين، النقطة اللي بتبصّ عليها، واتجاه «فوق».</p>
+      <p><span class="term">Perspective vs FOV/Near/Far:</span> زاوية الرؤية (60°)، ونِسبة العرض للطول (aspect)، ومستويَي القص القريب/البعيد (0.1 و 600).</p>
+      <p><span class="term">Double Buffering + Depth Test:</span> بنرسم في buffer خلفي وبنبدّله، و<span class="inline">GL_DEPTH_TEST</span> بيخلّي الأقرب يغطّي الأبعد.</p>
+    </div>
+    <p><span class="new">جديد</span> في الحلقة كمان: رسم السما المتدرّجة كخلفية، واهتزاز الكاميرا (screen shake) وقت الخبطة.</p>
+  </div>
+</section>
+
+<!-- ============ MEMBER 2 ============ -->
+<section class="member" id="m2" style="border-top-color:var(--m2)">
+  <div class="m-head">
+    <div class="num">العضو الثاني</div>
+    <h2>عمار طارق سلامة محمد</h2>
+    <span class="role" style="background:var(--m2)">تحكّم العربية والحركة والتصادم</span>
+    <div class="files"><code>car.cpp</code><code>car.h</code><code>globals.h (ثوابت العربية)</code></div>
+  </div>
+  <div class="m-body">
+    <div class="summary">
+      <b>الخلاصة:</b> أنت مسؤول عن «فيزياء» العربية — إزاي الكيبورد بيتحوّل لحركة: تسارع، فرملة، احتكاك، فرامل يد، لفّ (ستيرينج) حسب السرعة، لفّ العجل، وكشف التصادم مع الشجر وحواف الطريق + ردّ الفعل (ارتداد/اهتزاز/خسارة).
+    </div>
+
+    <h3 class="lbl">التفاصيل — إزاي الجزء ده شغّال</h3>
+    <ul class="flow">
+      <li><b>قراءة المفاتيح:</b> <span class="inline">processKeys</span> بتقرا W/S/A/D/Space.</li>
+      <li><b>الحركة:</b> في <span class="inline">updateCar</span> السرعة بتزيد بـ<span class="inline">CAR_ACCEL</span>، تقلّ بالفرملة <span class="inline">CAR_BRAKE_F</span> أو بالاحتكاك <span class="inline">FRICTION</span> لما تسيب الدوّاسة، وفيه حدّ أقصى <span class="inline">MAX_SPEED</span>.</li>
+      <li><b>تحريك الموقع:</b> اتجاه العربية بيتحسب من زاوية <span class="inline">carYaw</span> بالـ<span class="inline">sin/cos</span>، وبنعمل <span class="inline">carPos += dir * speed * dt</span> (تكامل زمني بسيط).</li>
+      <li><b>الستيرينج:</b> اللف بيعتمد على السرعة (مبتلفّش وأنت واقف)، والعجل الأمامي بيلفّ بزاوية بتتحرّك بنعومة (easing).</li>
+      <li><b>التصادم:</b> بنقيس المسافة للأشجار؛ لو قربت بنرجّع العربية ونعكس شوية من سرعتها (ارتداد). خبطة خفيفة = صوت + اهتزاز، خبطة قوية = <b>Game Over</b>.</li>
+      <li><span class="new">جديد</span> ميلان جسم العربية (roll في اللف، pitch وقت الفرملة/التسارع)، زر الأنوار <span class="inline">L</span>، نور الفرامل، وإطلاق دخان الكفرات.</li>
+    </ul>
+
+    <h3 class="lbl">مفاهيم الجرافيكس اللي تعرفها</h3>
+    <div class="concepts">
+      <p><span class="term">الحركة بالزمن (Delta Time):</span> بنضرب أي تغيير في <span class="inline">dt</span> عشان الحركة تبقى ثابتة مهما اختلف معدّل الفريمات.</p>
+      <p><span class="term">مثلثات الاتجاه:</span> من الزاوية بنطلّع متجه الاتجاه <span class="inline">(-sin, 0, -cos)</span>.</p>
+      <p><span class="term">هرمية التحويلات (Transform Hierarchy):</span> العربية ليها مصفوفة أساس (base = ترجمة ثم تدوير)، والعجل والأجزاء بتتبني «جوّه» المصفوفة دي، فأي حركة للعربية العجل بيتحرّك معاها تلقائي.</p>
+      <p><span class="term">Easing / Interpolation:</span> تنعيم القيَم (زاوية الستيرينج/الميلان) بالتقريب التدريجي نحو الهدف.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ MEMBER 3 ============ -->
+<section class="member" id="m3" style="border-top-color:var(--m3)">
+  <div class="m-head">
+    <div class="num">العضو الثالث</div>
+    <h2>عمار ياسر أنور حامد</h2>
+    <span class="role" style="background:var(--m3)">خط أنابيب الرِندر والإضاءة (أهم جزء جرافيكس)</span>
+    <div class="files"><code>renderer.cpp</code><code>renderer.h</code><code>globals.h (Mesh)</code><code>src/glad.c</code></div>
+  </div>
+  <div class="m-body">
+    <div class="summary">
+      <b>الخلاصة:</b> أنت قلب الجرافيكس — الـShaders، وبناء الأشكال (box/cylinder/sphere/ground/road) بالكود، وتجهيز الـVAO/VBO/EBO، والتكستشر، ونموذج الإضاءة Phong (ambient + diffuse + specular). ده الجزء اللي الدكتور بيركّز عليه أكتر حاجة.
+    </div>
+
+    <h3 class="lbl">التفاصيل — إزاي الجزء ده شغّال</h3>
+    <ul class="flow">
+      <li><b>الـVertex Shader:</b> بيحوّل كل نقطة بمصفوفة <span class="inline">projection * view * model</span>، وبيحسب الـNormal في فراغ العالم ويمرّر إحداثيات التكستشر.</li>
+      <li><b>الـFragment Shader:</b> بيحسب لون كل بكسل: إضاءة Phong، أو تكستشر، أو لون صريح، + حالات خاصة (HUD بدون إضاءة، أجسام مضيئة ذاتيًا <span class="inline">emissive</span>، تدرّج السما، والضباب).</li>
+      <li><b>الـMesh:</b> هيكل بيخزّن VAO/VBO/EBO؛ كل Vertex = 8 أرقام (موقع3 + نورمال3 + UV2).</li>
+      <li><b>بناء الأشكال بروسيجرالي:</b> <span class="inline">buildBox / buildCylinder / buildSphere / buildGround / buildRoad</span> — بتولّد النقاط والمثلثات بالحساب.</li>
+      <li><b>التكستشر:</b> ألوان صلبة، شطرنج (checker)، تكستشر الطريق، وتحميل صورة بـ<span class="inline">stb_image</span>.</li>
+    </ul>
+
+    <h3 class="lbl">مفاهيم الجرافيكس اللي تعرفها</h3>
+    <div class="concepts">
+      <p><span class="term">خط الأنابيب (Pipeline):</span> Vertices → Vertex Shader → Rasterization → Fragment Shader → Framebuffer.</p>
+      <p><span class="term">VAO / VBO / EBO:</span> VBO يخزّن بيانات النقاط، EBO يخزّن ترتيب المثلثات (indices)، VAO يحفظ شكل الربط (attribute layout).</p>
+      <p><span class="term">نموذج Phong:</span> <b>Ambient</b> إضاءة عامة ثابتة، <b>Diffuse</b> حسب زاوية النور على السطح (<span class="inline">dot(N,L)</span>)، <b>Specular</b> لمعان حسب اتجاه النظر والانعكاس.</p>
+      <p><span class="term">مصفوفة النورمال:</span> <span class="inline">transpose(inverse(model))</span> عشان الاتجاهات تفضل صح بعد التحجيم.</p>
+      <p><span class="term">Uniforms مقابل Attributes:</span> الـattributes لكل vertex، والـuniforms قيمة واحدة لكل الرسمة (زي المصفوفات واللون).</p>
+    </div>
+    <p><span class="new">جديد</span> في الشيدر: الضباب حسب المسافة، الأجسام المضيئة (<span class="inline">setGlow</span> للأنوار)، تدرّج السما، وشاشة الـGame Over.</p>
+  </div>
+</section>
+
+<!-- ============ MEMBER 4 ============ -->
+<section class="member" id="m4" style="border-top-color:var(--m4)">
+  <div class="m-head">
+    <div class="num">العضو الرابع</div>
+    <h2>علي عبدالتواب عبدالرحمن سليمان</h2>
+    <span class="role" style="background:var(--m4)">البيئة والعالم المحيط</span>
+    <div class="files"><code>world.cpp</code><code>world.h</code><code>main.cpp (نداءات رسم البيئة)</code></div>
+  </div>
+  <div class="m-body">
+    <div class="summary">
+      <b>الخلاصة:</b> أنت اللي بتبني «العالم» حوالين العربية — نظام النهار/الليل وألوانه، الشمس والقمر، الأشجار، لوحات الإعلانات، أرصفة الطريق، والضباب. وكمان الإضافات الجديدة: آثار الكفرات، العربيات في الشارع، الناس المشاة، ودخان الكفرات.
+    </div>
+
+    <h3 class="lbl">التفاصيل — إزاي الجزء ده شغّال</h3>
+    <ul class="flow">
+      <li><b>النهار/الليل:</b> <span class="inline">getDayNightColors</span> بتمزج لون السما والنور وموضعه حسب متغيّر <span class="inline">dayBlend</span> (0 نهار، 1 ليل) باستخدام <span class="inline">glm::mix</span> — فالانتقال بينعم بالتدريج.</li>
+      <li><b>السما:</b> كوّاد يملأ الشاشة بتدرّج لوني (خلفية)، + كرة للشمس أو القمر.</li>
+      <li><b>تكرار البيئة:</b> الأشجار والأرصفة واللوحات بتترسم متكررة وبتتسنّد (snap) على موقع العربية، فيديك إحساس إن الطريق «لا نهائي».</li>
+      <li><b>الضباب:</b> الأجسام البعيدة بتذوب في لون الأفق حسب المسافة.</li>
+      <li><span class="new">جديد</span> نظام جسيمات دخان الكفرات (particles)، عربيات مرور بتتولّد وتتعاد (object pooling)، وناس بتمشي برجل متحرّكة — والاتنين لو خبطت فيهم تخسر.</li>
+    </ul>
+
+    <h3 class="lbl">مفاهيم الجرافيكس اللي تعرفها</h3>
+    <div class="concepts">
+      <p><span class="term">الاستيفاء الخطي (Linear Interpolation / mix):</span> <span class="inline">mix(a,b,t)</span> بترجع قيمة بين a و b حسب t — أساس انتقال النهار/الليل والضباب.</p>
+      <p><span class="term">Full-screen Quad:</span> مربع في إحداثيات الشاشة (NDC) بنرسمه كخلفية مع إطفاء اختبار العمق.</p>
+      <p><span class="term">الضباب (Distance Fog):</span> مزج لون الجسم مع لون الأفق حسب البُعد — بيخفي حدود العالم ويدّي عمق.</p>
+      <p><span class="term">نظام الجسيمات (Particle System):</span> مجموعة أجسام صغيرة ليها عمر وسرعة بتتحرّك وتتلاشى — الدخان مثال.</p>
+      <p><span class="term">Object Pooling:</span> بدل ما نخلق ونمسح عربيات/ناس، بنعيد استخدام نفس العناصر لما تخرج من المشهد.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ MEMBER 5 ============ -->
+<section class="member" id="m5" style="border-top-color:var(--m5)">
+  <div class="m-head">
+    <div class="num">العضو الخامس</div>
+    <h2>أحمد عبداللطيف عبدالعزيز</h2>
+    <span class="role" style="background:var(--m5)">واجهة المعلومات (HUD) وصوت المحرك</span>
+    <div class="files"><code>renderer.cpp / .h (drawDigit, drawHUD)</code><code>main.cpp (قسم الصوت)</code></div>
+  </div>
+  <div class="m-body">
+    <div class="summary">
+      <b>الخلاصة:</b> أنت مسؤول عن كل اللي بيظهر «فوق» المشهد: عدّاد السرعة بإبرته وأرقامه بالكيلومتر، عدّاد لفّات المحرك (RPM)، صندوق السكور، ومؤشّر وضع الكاميرا — بالإضافة لصوت المحرك اللي علوّه ونبرته بيتغيّروا مع السرعة.
+    </div>
+
+    <h3 class="lbl">التفاصيل — إزاي الجزء ده شغّال</h3>
+    <ul class="flow">
+      <li><b>الرسم ثنائي الأبعاد:</b> الـHUD بيترسم بإسقاط <b>أورثوجرافيك</b> (مسطّح) مع إطفاء اختبار العمق وعلم <span class="inline">isHUD</span> يلغي الإضاءة.</li>
+      <li><b>عدّاد السرعة:</b> قوس من الشُرَط بيتلوّن حسب نسبة السرعة، وإبرة بتلفّ بزاوية حسب السرعة، والأرقام متبنية بنظام <b>7 قطع (seven-segment)</b> في <span class="inline">drawDigit</span>.</li>
+      <li><span class="new">جديد</span> <b>عدّاد RPM:</b> إبرة تانية بتطلع وتنزل مع «الجير» (محاكاة تغيير السرعات) وليها منطقة حمرا.</li>
+      <li><b>الصوت:</b> محرك miniaudio بيشغّل صوت متكرّر؛ العلوّ والنبرة بيتبعوا نسبة السرعة بنعومة، وفيه صوت خبطة لمّا تصطدم، والمحرك بيسكت وقت الخسارة.</li>
+    </ul>
+
+    <h3 class="lbl">مفاهيم الجرافيكس اللي تعرفها</h3>
+    <div class="concepts">
+      <p><span class="term">أورثوجرافيك مقابل منظور:</span> الـHUD بيستخدم <span class="inline">glm::ortho</span> (مفيش عمق/تصغير بالبُعد) عشان يبقى ثابت على الشاشة.</p>
+      <p><span class="term">الرسم على الشاشة (Screen Space):</span> إحداثيات بالبكسل، مع تعطيل <span class="inline">DEPTH_TEST</span> عشان الـHUD يفضل فوق كل حاجة.</p>
+      <p><span class="term">تمثيل البيانات بصريًا:</span> تحويل رقم (السرعة) لزاوية إبرة ولون — ربط قيمة ↔ شكل.</p>
+      <p><span class="term">بناء الأرقام من بدائيات:</span> كل رقم 7 شُرَط بتتفعّل/تتطفّي — طريقة لعمل «خط» بدون تحميل فونت.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ MEMBER 6 ============ -->
+<section class="member" id="m6" style="border-top-color:var(--m6)">
+  <div class="m-head">
+    <div class="num">العضو السادس</div>
+    <h2>أحمد محمد إبراهيم</h2>
+    <span class="role" style="background:var(--m6)">الكوينز القابلة للتجميع ونظام السكور</span>
+    <div class="files"><code>world.cpp / .h (Coin, initCoins, updateCoins, drawCoins)</code><code>globals.h (score)</code><code>main.cpp (نداء تحديث الكوينز)</code></div>
+  </div>
+  <div class="m-body">
+    <div class="summary">
+      <b>الخلاصة:</b> أنت مسؤول عن الكوينز الذهبية اللي بتتجمع على الطريق والسكور بتاعها — من إنشائها، لدورانها، لتجميعها بالاقتراب منها، لزيادة السكور، ولإعادة توليدها قدّام العربية تاني. والسكور بيظهر في الـHUD وفي شاشة الخسارة.
+    </div>
+
+    <h3 class="lbl">التفاصيل — إزاي الجزء ده شغّال</h3>
+    <ul class="flow">
+      <li><b>هيكل الكوين:</b> <span class="inline">struct Coin</span> فيه الموقع، هل اتجمعت، وزاوية الدوران.</li>
+      <li><b>الإنشاء:</b> <span class="inline">initCoins</span> بتوزّع الكوينز قدّام العربية في 3 مسارات (شمال/نص/يمين).</li>
+      <li><b>التحديث:</b> <span class="inline">updateCoins</span> بتلفّ كل كوين، وتقيس المسافة للعربية؛ لو قربت منها تتجمع ويزيد <span class="inline">score</span>، وبعدين الكوين اللي اتجمعت أو عدّت ورا العربية بتترجّع قدّام تاني (إعادة استخدام).</li>
+      <li><b>الرسم:</b> <span class="inline">drawCoins</span> بترسم مكعّب ذهبي بيلفّ + قرص مضيء تحته.</li>
+    </ul>
+
+    <h3 class="lbl">مفاهيم الجرافيكس اللي تعرفها</h3>
+    <div class="concepts">
+      <p><span class="term">تكرار الأجسام (Instancing by loop):</span> نفس شكل الكوين بيترسم مرات كتير بمواقع ومصفوفات مختلفة.</p>
+      <p><span class="term">تحريك الدوران:</span> زيادة زاوية الدوران مع الزمن <span class="inline">rot += dt * speed</span> ثم تدوير المصفوفة.</p>
+      <p><span class="term">تصادم دائري بسيط:</span> لو المسافة بين الكوين والعربية أقل من نصف قطر معيّن → تجميع.</p>
+      <p><span class="term">الحالة وإعادة التدوير (State &amp; Recycling):</span> علم <span class="inline">collected</span> وإعادة التموضع بدل الحذف — نفس فكرة Object Pooling.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ BUILD / CONTROLS ============ -->
+<section class="member" style="border-top-color:var(--accent)">
+  <div class="m-head">
+    <h2>⚙️ التشغيل على ويندوز ولينكس + التحكّم</h2>
+  </div>
+  <div class="m-body">
+    <div class="two">
+      <div>
+        <h3 class="lbl">على ويندوز (زميلنا)</h3>
+        <ul class="flow">
+          <li>افتح <span class="inline">Project1.slnx</span> بـ<b>Visual Studio 2022</b> واضغط Run.</li>
+          <li>أو من PowerShell: <span class="inline">build.ps1</span> / <span class="inline">run.ps1</span>.</li>
+          <li>المشروع مضبوط على <b>C++20 (toolset v143)</b>.</li>
+        </ul>
+      </div>
+      <div>
+        <h3 class="lbl">على لينكس</h3>
+        <ul class="flow">
+          <li>تثبيت المكتبة مرّة: <span class="inline">sudo apt-get install -y libglfw3-dev</span></li>
+          <li>البناء والتشغيل: <span class="inline">./build-linux.sh run</span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="note" style="margin-top:14px">
+      <b>الكود واحد للطرفين:</b> نفس ملفات الـ<span class="inline">.cpp/.h</span> بتشتغل على ويندوز ولينكس. الأجزاء الخاصة بويندوز (زي <span class="inline">&lt;direct.h&gt;</span>) محميّة بـ<span class="inline">#ifdef _WIN32</span>، وتغيير مجلد الأصول بيتعمل بـ<span class="inline">std::filesystem</span> اللي شغّال على الاتنين.
+    </div>
+
+    <h3 class="lbl">مفاتيح التحكّم</h3>
+    <table class="ctrl">
+      <tr><td>W / ↑</td><td>تسارع للأمام</td></tr>
+      <tr><td>S / ↓</td><td>فرملة / رجوع</td></tr>
+      <tr><td>A / D</td><td>لفّ شمال / يمين</td></tr>
+      <tr><td>Space</td><td>فرامل اليد</td></tr>
+      <tr><td>C</td><td>تبديل الكاميرا</td></tr>
+      <tr><td>T</td><td>نهار / ليل</td></tr>
+      <tr><td>L</td><td>تشغيل / إطفاء الأنوار</td></tr>
+      <tr><td>R</td><td>إعادة اللعب بعد الخسارة</td></tr>
+      <tr><td>Esc</td><td>خروج</td></tr>
+    </table>
+  </div>
+</section>
+
+<footer>
+  <p>مشروع تخرّج — محاكاة سيارة ثلاثية الأبعاد بـ OpenGL / C++. التقسيم حسب <b>ميزة كاملة</b> لكل عضو، وليس حسب ملف — بحيث كل فرد يقدر يتتبّع ميزته من الإدخال/الحالة حتى الرسم والنتيجة على الشاشة. البناء والدمج والاختبار النهائي مسؤولية مشتركة.</p>
+  <p style="color:#6e77a0">هذا الملف مرجع داخلي للفريق لمادة الجرافيكس — مبني من كود المشروع فعليًا.</p>
+</footer>
+
+</div>
+</body>
+</html>
